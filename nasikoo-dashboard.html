@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nasikoo — AI Agent Control Plane</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --bg2: #0d1117;
+    --bg3: #111820;
+    --border: #1e2d3d;
+    --border2: #243447;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --accent5: #ef4444;
+    --text: #e2eaf4;
+    --text2: #8ba0b8;
+    --text3: #4a6077;
+    --card: #0d1520;
+    --card2: #111d2b;
+    --glow: 0 0 20px rgba(0,229,255,0.12);
+    --glow2: 0 0 40px rgba(0,229,255,0.06);
+    --font-mono: 'Space Mono', monospace;
+    --font-sans: 'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+
+  /* ── SIDEBAR ──────────────────────────────────────────────────── */
+  .sidebar {
+    width: 220px;
+    min-height: 100vh;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    box-shadow: 0 0 16px rgba(0,229,255,0.25);
+  }
+
+  .logo-text {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .logo-sub {
+    font-size: 9px;
+    color: var(--text3);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .sidebar-section {
+    padding: 16px 10px 8px;
+  }
+
+  .sidebar-section-label {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text3);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 0 10px;
+    margin-bottom: 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.15s;
+    font-size: 13.5px;
+    font-weight: 400;
+    position: relative;
+    text-decoration: none;
+  }
+
+  .nav-item:hover {
+    background: var(--bg3);
+    color: var(--text);
+  }
+
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(0,229,255,0.08), transparent);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 4px; bottom: 4px;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 0 3px 3px 0;
+  }
+
+  .nav-icon { font-size: 15px; width: 18px; text-align: center; flex-shrink: 0; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent2);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 20px;
+    font-family: var(--font-mono);
+  }
+
+  .nav-badge.green { background: var(--accent3); }
+  .nav-badge.amber { background: var(--accent4); color: #000; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 14px 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--bg3);
+    cursor: pointer;
+  }
+
+  .avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { font-size: 10px; color: var(--text3); }
+
+  /* ── MAIN ─────────────────────────────────────────────────────── */
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    height: 54px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-title {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .topbar-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text3);
+  }
+
+  .topbar-breadcrumb span { color: var(--text); font-weight: 500; }
+
+  .topbar-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid;
+  }
+
+  .status-pill.online { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.25); color: var(--accent3); }
+  .status-pill.warning { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.25); color: var(--accent4); }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .icon-btn {
+    width: 32px; height: 32px;
+    border-radius: 7px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s;
+    color: var(--text2);
+  }
+
+  .icon-btn:hover { background: var(--border); color: var(--text); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    font-family: var(--font-sans);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+    box-shadow: 0 0 16px rgba(0,229,255,0.2);
+  }
+
+  .btn-primary:hover { box-shadow: 0 0 24px rgba(0,229,255,0.35); transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+  }
+
+  .btn-ghost:hover { background: var(--border); color: var(--text); }
+
+  /* ── CONTENT ──────────────────────────────────────────────────── */
+  .content { padding: 24px; flex: 1; display: flex; flex-direction: column; gap: 24px; }
+
+  /* page sections */
+  .page { display: none; flex-direction: column; gap: 24px; }
+  .page.active { display: flex; }
+
+  /* ── CARDS ────────────────────────────────────────────────────── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .card-sub { font-size: 12px; color: var(--text3); margin-left: auto; }
+
+  .card-body { padding: 20px; }
+
+  /* ── STAT GRID ────────────────────────────────────────────────── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card:hover { border-color: var(--border2); }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-c, var(--accent));
+    opacity: 0.5;
+  }
+
+  .stat-label { font-size: 11px; color: var(--text3); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+  .stat-value { font-family: var(--font-mono); font-size: 26px; font-weight: 700; color: var(--text); margin: 6px 0 4px; line-height: 1; }
+  .stat-delta { font-size: 11px; display: flex; align-items: center; gap: 4px; }
+  .stat-delta.up { color: var(--accent3); }
+  .stat-delta.down { color: var(--accent5); }
+  .stat-icon { position: absolute; top: 16px; right: 16px; font-size: 22px; opacity: 0.18; }
+
+  /* ── TABLES ───────────────────────────────────────────────────── */
+  .table { width: 100%; border-collapse: collapse; }
+  .table th { padding: 10px 16px; text-align: left; font-size: 10.5px; font-weight: 600; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1px solid var(--border); background: var(--bg2); }
+  .table td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .table tr:last-child td { border-bottom: none; }
+  .table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10.5px;
+    font-weight: 600;
+    border: 1px solid;
+  }
+
+  .badge.green { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.2); color: var(--accent3); }
+  .badge.blue { background: rgba(0,229,255,0.08); border-color: rgba(0,229,255,0.2); color: var(--accent); }
+  .badge.purple { background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.25); color: #a78bfa; }
+  .badge.amber { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.2); color: var(--accent4); }
+  .badge.red { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.2); color: var(--accent5); }
+  .badge.gray { background: rgba(255,255,255,0.04); border-color: var(--border); color: var(--text3); }
+
+  /* ── CHARTS (CSS-only sparklines) ───────────────────────────── */
+  .sparkline {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 32px;
+  }
+
+  .spark-bar {
+    flex: 1;
+    background: var(--accent);
+    border-radius: 2px;
+    opacity: 0.4;
+    transition: opacity 0.2s;
+    min-width: 4px;
+  }
+
+  .spark-bar:last-child, .spark-bar.peak { opacity: 1; }
+
+  /* ── MINI RING CHART ─────────────────────────────────────────── */
+  .ring-chart {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  /* ── PROGRESS BAR ────────────────────────────────────────────── */
+  .progress-wrap { width: 100%; }
+  .progress-label { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; }
+  .progress-label span:last-child { font-family: var(--font-mono); font-size: 11px; color: var(--text3); }
+  .progress-track { height: 5px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+
+  /* ── LOG LINES ───────────────────────────────────────────────── */
+  .log-area {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.7;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+
+  .log-line { display: flex; gap: 10px; }
+  .log-ts { color: var(--text3); flex-shrink: 0; }
+  .log-level-info { color: var(--accent); }
+  .log-level-warn { color: var(--accent4); }
+  .log-level-err { color: var(--accent5); }
+  .log-level-ok { color: var(--accent3); }
+  .log-msg { color: var(--text2); }
+
+  /* ── AGENT CARD ──────────────────────────────────────────────── */
+  .agent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+  .agent-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    transition: border-color 0.2s, transform 0.15s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .agent-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+  .agent-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--glow2); }
+
+  .agent-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .agent-icon { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
+  .agent-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
+  .agent-version { font-family: var(--font-mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .agent-desc { font-size: 12px; color: var(--text2); line-height: 1.5; margin-bottom: 14px; }
+
+  .agent-caps { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+  .cap-tag { padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 500; background: var(--bg3); border: 1px solid var(--border); color: var(--text3); font-family: var(--font-mono); }
+
+  .agent-footer { display: flex; align-items: center; justify-content: space-between; }
+
+  /* ── TOPOLOGY MAP ────────────────────────────────────────────── */
+  .topo-wrap { position: relative; background: var(--bg); border-radius: 10px; overflow: hidden; }
+
+  /* ── SIDE DETAILS PANEL ──────────────────────────────────────── */
+  .detail-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-key { color: var(--text3); }
+  .detail-val { color: var(--text); font-family: var(--font-mono); font-size: 11.5px; }
+
+  /* ── SEARCH / INPUT ──────────────────────────────────────────── */
+  .search-input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 12px;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 200px;
+  }
+
+  .search-input::placeholder { color: var(--text3); }
+  .search-input:focus { border-color: var(--accent); }
+
+  .select-input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 12px;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* ── TABS ────────────────────────────────────────────────────── */
+  .tabs { display: flex; gap: 2px; background: var(--bg3); border-radius: 8px; padding: 3px; border: 1px solid var(--border); }
+
+  .tab-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text3);
+    transition: all 0.15s;
+    border: none;
+    background: none;
+    font-family: var(--font-sans);
+  }
+
+  .tab-btn.active { background: var(--card2); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+  .tab-btn:hover:not(.active) { color: var(--text2); }
+
+  /* ── TWO COLUMN ──────────────────────────────────────────────── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+  /* ── HEALTH GRID ─────────────────────────────────────────────── */
+  .health-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+  .health-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .health-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .health-dot.ok { background: var(--accent3); box-shadow: 0 0 8px rgba(16,185,129,0.5); }
+  .health-dot.warn { background: var(--accent4); }
+  .health-dot.err { background: var(--accent5); }
+  .health-svc { font-size: 12px; font-weight: 500; color: var(--text); }
+  .health-port { font-family: var(--font-mono); font-size: 10px; color: var(--text3); margin-top: 1px; }
+  .health-latency { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--text2); }
+
+  /* ── ROUTING TABLE ────────────────────────────────────────────── */
+  .confidence-bar { height: 4px; border-radius: 99px; background: var(--bg3); overflow: hidden; margin-top: 4px; }
+  .confidence-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+
+  /* ── CHAT HISTORY ─────────────────────────────────────────────── */
+  .chat-item { display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; }
+  .chat-item:hover { background: rgba(255,255,255,0.02); }
+  .chat-item:last-child { border-bottom: none; }
+  .chat-avatar { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .chat-meta { flex: 1; min-width: 0; }
+  .chat-query { font-size: 12.5px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-agent { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .chat-time { font-family: var(--font-mono); font-size: 10.5px; color: var(--text3); flex-shrink: 0; }
+
+  /* ── UPLOAD ZONE ─────────────────────────────────────────────── */
+  .upload-zone {
+    border: 2px dashed var(--border2);
+    border-radius: 12px;
+    padding: 36px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: linear-gradient(135deg, rgba(0,229,255,0.02), transparent);
+  }
+
+  .upload-zone:hover { border-color: var(--accent); background: rgba(0,229,255,0.04); }
+  .upload-zone-icon { font-size: 32px; margin-bottom: 10px; }
+  .upload-zone-text { font-size: 13px; color: var(--text2); }
+  .upload-zone-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* ── TOPOLOGY SVG ────────────────────────────────────────────── */
+  .topo-svg { width: 100%; max-height: 300px; }
+
+  /* ── SCROLLBAR ───────────────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+  /* ── ANIMATIONS ──────────────────────────────────────────────── */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page.active { animation: fadeIn 0.2s ease; }
+
+  /* ── NOTIFICATION ─────────────────────────────────────────────── */
+  .notification {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--card2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--text);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    transform: translateY(60px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(.4,0,.2,1);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .notification.show { transform: translateY(0); opacity: 1; }
+
+  /* ── MODAL ────────────────────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: none;
+    place-items: center;
+  }
+
+  .modal-overlay.open { display: grid; }
+
+  .modal {
+    background: var(--card2);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    width: 480px;
+    max-width: 95vw;
+    overflow: hidden;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title { font-size: 14px; font-weight: 600; }
+  .modal-close { cursor: pointer; color: var(--text3); font-size: 18px; }
+  .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .modal-footer { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-label { font-size: 11.5px; font-weight: 500; color: var(--text2); }
+  .form-input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    font-family: var(--font-sans);
+    transition: border-color 0.15s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+
+  /* narrow inline spark */
+  .inline-spark { display: inline-flex; align-items: flex-end; gap: 1px; height: 20px; vertical-align: middle; }
+  .inline-spark .bar { width: 3px; border-radius: 1px; background: var(--accent); opacity: 0.5; }
+  .inline-spark .bar.hi { opacity: 1; }
+
+  /* route pill */
+  .route-pill { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 11px; background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; color: var(--text2); }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ──────────────────────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">⬡</div>
+      <div>
+        <div class="logo-text">Nasikoo</div>
+        <div class="logo-sub">Control Plane</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Platform</div>
+    <div class="nav-item active" onclick="nav('overview')"><span class="nav-icon">◈</span> Overview</div>
+    <div class="nav-item" onclick="nav('agents')"><span class="nav-icon">⬡</span> Agents <span class="nav-badge green">8</span></div>
+    <div class="nav-item" onclick="nav('routing')"><span class="nav-icon">⇌</span> Routing</div>
+    <div class="nav-item" onclick="nav('gateway')"><span class="nav-icon">⬤</span> Gateway</div>
+    <div class="nav-item" onclick="nav('chat')"><span class="nav-icon">💬</span> Chat History <span class="nav-badge">124</span></div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Deploy</div>
+    <div class="nav-item" onclick="nav('deploy')"><span class="nav-icon">↑</span> Upload Agent</div>
+    <div class="nav-item" onclick="nav('registry')"><span class="nav-icon">📦</span> Registry</div>
+    <div class="nav-item" onclick="nav('workflows')"><span class="nav-icon">⟳</span> Workflows</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Observe</div>
+    <div class="nav-item" onclick="nav('observability')"><span class="nav-icon">◎</span> Observability <span class="nav-badge amber">!</span></div>
+    <div class="nav-item" onclick="nav('logs')"><span class="nav-icon">≡</span> Logs</div>
+    <div class="nav-item" onclick="nav('settings')"><span class="nav-icon">⚙</span> Settings</div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">A</div>
+      <div class="user-info">
+        <div class="user-name">admin</div>
+        <div class="user-role">Superuser</div>
+      </div>
+      <span style="color:var(--text3);font-size:10px;">▾</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN ─────────────────────────────────────────────────────── -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-breadcrumb" id="breadcrumb">
+      <span>Overview</span>
+    </div>
+    <div class="topbar-actions">
+      <div class="status-pill online"><div class="dot"></div> Kong Gateway Online</div>
+      <div class="status-pill online" style="--accent3:#00e5ff"><div class="dot"></div> 8 Services Healthy</div>
+      <div class="icon-btn" title="Refresh" onclick="notify('✅ All services polled')">↻</div>
+      <div class="icon-btn" title="Notifications" onclick="notify('📭 No new alerts')">🔔</div>
+      <button class="btn btn-primary" onclick="openModal()">+ Deploy Agent</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ OVERVIEW ═══════════════════════════════════════════════ -->
+    <div class="page active" id="page-overview">
+
+      <div class="stat-grid">
+        <div class="stat-card" style="--accent-c:var(--accent)">
+          <div class="stat-icon">⬡</div>
+          <div class="stat-label">Active Agents</div>
+          <div class="stat-value">8</div>
+          <div class="stat-delta up">↑ 2 this week</div>
+        </div>
+        <div class="stat-card" style="--accent-c:var(--accent3)">
+          <div class="stat-icon">⟳</div>
+          <div class="stat-label">Requests / hr</div>
+          <div class="stat-value">2,841</div>
+          <div class="stat-delta up">↑ 14.2%</div>
+        </div>
+        <div class="stat-card" style="--accent-c:var(--accent2)">
+          <div class="stat-icon">◎</div>
+          <div class="stat-label">Avg Confidence</div>
+          <div class="stat-value">91%</div>
+          <div class="stat-delta up">↑ 3.1%</div>
+        </div>
+        <div class="stat-card" style="--accent-c:var(--accent4)">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-label">Avg Latency</div>
+          <div class="stat-value">184ms</div>
+          <div class="stat-delta down">↓ 22ms</div>
+        </div>
+      </div>
+
+      <!-- Health Status -->
+      <div class="card">
+        <div class="card-header">
+          <span>⬤</span>
+          <div class="card-title">Service Health</div>
+          <div class="card-sub">All services — Kong Gateway :9100</div>
+        </div>
+        <div class="card-body">
+          <div class="health-grid">
+            <div class="health-item"><div class="health-dot ok"></div><div><div class="health-svc">Kong Gateway</div><div class="health-port">:9100</div></div><div class="health-latency">11ms</div></div>
+            <div class="health-item"><div class="health-dot ok"></div><div><div class="health-svc">FastAPI Backend</div><div class="health-port">:8000</div></div><div class="health-latency">18ms</div></div>
+            <div class="health-item"><div class="health-dot ok"></div><div><div class="health-svc">Router Service</div><div class="health-port">:8081</div></div><div class="health-latency">34ms</div></div>
+            <div class="health-item"><div class="health-dot ok"></div><div><div class="health-svc">Auth Service</div><div class="health-port">:8082</div></div><div class="health-latency">12ms</div></div>
+            <div class="health-item"><div class="health-dot ok"></div><div><div class="health-svc">Chat History</div><div class="health-port">:8083</div></div><div class="health-latency">9ms</div></div>
+            <div class="health-item"><div class="health-dot ok"></div><div><div class="health-svc">MongoDB</div><div class="health-port">:27017</div></div><div class="health-latency">4ms</div></div>
+            <div class="health-item"><div class="health-dot ok"></div><div><div class="health-svc">Redis Cache</div><div class="health-port">:6379</div></div><div class="health-latency">2ms</div></div>
+            <div class="health-item"><div class="health-dot warn"></div><div><div class="health-svc">Arize Phoenix</div><div class="health-port">:6006</div></div><div class="health-latency">210ms</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-header"><span>≡</span><div class="card-title">Recent Log Activity</div><div class="card-sub">Last 5 min</div></div>
+          <div class="card-body" style="padding:0">
+            <div class="log-area" style="border:none;border-radius:0;margin:0">
+              <div class="log-line"><span class="log-ts">14:32:01</span><span class="log-level-ok">[OK]</span><span class="log-msg">router: query matched translator agent (conf=0.97)</span></div>
+              <div class="log-line"><span class="log-ts">14:32:04</span><span class="log-level-info">[INF]</span><span class="log-msg">backend: agent deployment queued — my-new-agent</span></div>
+              <div class="log-line"><span class="log-ts">14:32:09</span><span class="log-level-ok">[OK]</span><span class="log-msg">kong: route /agents/compliance registered</span></div>
+              <div class="log-line"><span class="log-ts">14:32:11</span><span class="log-level-warn">[WRN]</span><span class="log-msg">phoenix: high trace latency detected (210ms)</span></div>
+              <div class="log-line"><span class="log-ts">14:32:14</span><span class="log-level-info">[INF]</span><span class="log-msg">auth: GitHub OAuth token refreshed for user admin</span></div>
+              <div class="log-line"><span class="log-ts">14:32:18</span><span class="log-level-ok">[OK]</span><span class="log-msg">router: query matched github-agent (conf=0.89)</span></div>
+              <div class="log-line"><span class="log-ts">14:32:21</span><span class="log-level-info">[INF]</span><span class="log-msg">chat-history: 3 new sessions persisted</span></div>
+              <div class="log-line"><span class="log-ts">14:32:25</span><span class="log-level-ok">[OK]</span><span class="log-msg">backend: health-check passed (8/8 services)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Request Volume Sparkline -->
+        <div class="card">
+          <div class="card-header"><span>📈</span><div class="card-title">Request Volume</div><div class="card-sub">Last 24 hours</div></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:18px">
+            <div>
+              <div style="font-size:11px;color:var(--text3);margin-bottom:8px;">TOTAL REQUESTS</div>
+              <div style="display:flex;align-items:flex-end;gap:3px;height:64px;">
+                <div class="spark-bar" style="height:40%"></div>
+                <div class="spark-bar" style="height:55%"></div>
+                <div class="spark-bar" style="height:48%"></div>
+                <div class="spark-bar" style="height:70%"></div>
+                <div class="spark-bar" style="height:62%"></div>
+                <div class="spark-bar" style="height:80%"></div>
+                <div class="spark-bar" style="height:75%"></div>
+                <div class="spark-bar" style="height:90%"></div>
+                <div class="spark-bar" style="height:78%"></div>
+                <div class="spark-bar" style="height:85%"></div>
+                <div class="spark-bar" style="height:92%"></div>
+                <div class="spark-bar" style="height:88%"></div>
+                <div class="spark-bar peak" style="height:100%"></div>
+                <div class="spark-bar" style="height:72%;background:var(--accent3)"></div>
+                <div class="spark-bar" style="height:60%;background:var(--accent3)"></div>
+                <div class="spark-bar" style="height:68%;background:var(--accent3)"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:var(--text3);font-family:var(--font-mono)">
+                <span>00:00</span><span>06:00</span><span>12:00</span><span>Now</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div class="progress-wrap">
+                <div class="progress-label"><span style="color:var(--text2);font-size:12px;">Translator</span><span>1,204 req</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:42%;background:var(--accent)"></div></div>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-label"><span style="color:var(--text2);font-size:12px;">Compliance Checker</span><span>892 req</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:31%;background:var(--accent2)"></div></div>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-label"><span style="color:var(--text2);font-size:12px;">GitHub Agent</span><span>745 req</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:26%;background:var(--accent3)"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Architecture Topology -->
+      <div class="card">
+        <div class="card-header"><span>⬡</span><div class="card-title">Platform Architecture</div><div class="card-sub">Live topology view</div></div>
+        <div class="card-body">
+          <svg class="topo-svg" viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#1e2d3d"/>
+              </marker>
+            </defs>
+            <!-- connecting lines -->
+            <line x1="150" y1="140" x2="230" y2="80" stroke="#1e2d3d" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="150" y1="140" x2="230" y2="140" stroke="#1e2d3d" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="150" y1="140" x2="230" y2="200" stroke="#1e2d3d" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="380" y1="80" x2="460" y2="140" stroke="#1e2d3d" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="380" y1="140" x2="460" y2="140" stroke="#1e2d3d" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="380" y1="200" x2="460" y2="140" stroke="#1e2d3d" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="580" y1="140" x2="660" y2="80" stroke="#1e2d3d" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="580" y1="140" x2="660" y2="140" stroke="#1e2d3d" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="580" y1="140" x2="660" y2="200" stroke="#1e2d3d" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="50" y1="140" x2="100" y2="140" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+            <!-- nodes -->
+            <!-- User -->
+            <rect x="10" y="118" width="90" height="44" rx="8" fill="#0d1520" stroke="#1e2d3d" stroke-width="1"/>
+            <text x="55" y="137" text-anchor="middle" fill="#8ba0b8" font-size="9" font-family="Space Mono">User</text>
+            <text x="55" y="152" text-anchor="middle" fill="#e2eaf4" font-size="8" font-family="Space Mono">CLI/Web/Desktop</text>
+            <!-- Kong -->
+            <rect x="100" y="112" width="130" height="56" rx="8" fill="#0d1520" stroke="#00e5ff" stroke-width="1.5"/>
+            <text x="165" y="133" text-anchor="middle" fill="#00e5ff" font-size="9" font-family="Space Mono">Kong Gateway</text>
+            <text x="165" y="148" text-anchor="middle" fill="#8ba0b8" font-size="8" font-family="Space Mono">:9100</text>
+            <text x="165" y="159" text-anchor="middle" fill="#4a6077" font-size="7.5" font-family="Space Mono">API · Auth · Routes</text>
+            <!-- Services col -->
+            <rect x="230" y="58" width="150" height="44" rx="8" fill="#0d1520" stroke="#1e2d3d"/>
+            <text x="305" y="77" text-anchor="middle" fill="#a78bfa" font-size="9" font-family="Space Mono">FastAPI Backend</text>
+            <text x="305" y="91" text-anchor="middle" fill="#8ba0b8" font-size="8" font-family="Space Mono">:8000 · Registry · Orch</text>
+
+            <rect x="230" y="118" width="150" height="44" rx="8" fill="#0d1520" stroke="#1e2d3d"/>
+            <text x="305" y="137" text-anchor="middle" fill="#10b981" font-size="9" font-family="Space Mono">Router Service</text>
+            <text x="305" y="151" text-anchor="middle" fill="#8ba0b8" font-size="8" font-family="Space Mono">:8081 · LangChain</text>
+
+            <rect x="230" y="178" width="150" height="44" rx="8" fill="#0d1520" stroke="#1e2d3d"/>
+            <text x="305" y="197" text-anchor="middle" fill="#f59e0b" font-size="9" font-family="Space Mono">Auth + Chat History</text>
+            <text x="305" y="211" text-anchor="middle" fill="#8ba0b8" font-size="8" font-family="Space Mono">:8082 :8083</text>
+
+            <!-- Kong Gateway center -->
+            <rect x="460" y="112" width="120" height="56" rx="8" fill="#0d1520" stroke="#7c3aed" stroke-width="1.5"/>
+            <text x="520" y="133" text-anchor="middle" fill="#a78bfa" font-size="9" font-family="Space Mono">Agent Network</text>
+            <text x="520" y="148" text-anchor="middle" fill="#8ba0b8" font-size="8" font-family="Space Mono">Docker · K8s</text>
+            <text x="520" y="162" text-anchor="middle" fill="#4a6077" font-size="7.5" font-family="Space Mono">Auto-scaled</text>
+
+            <!-- Agents col -->
+            <rect x="660" y="58" width="130" height="44" rx="8" fill="#0d1520" stroke="#1e2d3d"/>
+            <text x="725" y="77" text-anchor="middle" fill="#00e5ff" font-size="9" font-family="Space Mono">translator</text>
+            <text x="725" y="91" text-anchor="middle" fill="#8ba0b8" font-size="8" font-family="Space Mono">a2a-v1 · Running</text>
+
+            <rect x="660" y="118" width="130" height="44" rx="8" fill="#0d1520" stroke="#1e2d3d"/>
+            <text x="725" y="137" text-anchor="middle" fill="#00e5ff" font-size="9" font-family="Space Mono">compliance-checker</text>
+            <text x="725" y="151" text-anchor="middle" fill="#8ba0b8" font-size="8" font-family="Space Mono">a2a-v1 · Running</text>
+
+            <rect x="660" y="178" width="130" height="44" rx="8" fill="#0d1520" stroke="#1e2d3d"/>
+            <text x="725" y="197" text-anchor="middle" fill="#00e5ff" font-size="9" font-family="Space Mono">github-agent</text>
+            <text x="725" y="211" text-anchor="middle" fill="#8ba0b8" font-size="8" font-family="Space Mono">a2a-v1 · Running</text>
+
+            <!-- Infra -->
+            <rect x="800" y="100" width="90" height="36" rx="6" fill="#0d1520" stroke="#1e2d3d"/>
+            <text x="845" y="116" text-anchor="middle" fill="#4a6077" font-size="8" font-family="Space Mono">MongoDB</text>
+            <text x="845" y="128" text-anchor="middle" fill="#4a6077" font-size="7.5" font-family="Space Mono">Redis · Phoenix</text>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══ AGENTS ══════════════════════════════════════════════════ -->
+    <div class="page" id="page-agents">
+      <div style="display:flex;align-items:center;gap:12px">
+        <input class="search-input" placeholder="Search agents…" style="width:240px">
+        <select class="select-input">
+          <option>All Status</option>
+          <option>Running</option>
+          <option>Stopped</option>
+          <option>Building</option>
+        </select>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn btn-ghost">↓ Export</button>
+          <button class="btn btn-primary" onclick="openModal()">+ Deploy Agent</button>
+        </div>
+      </div>
+
+      <div class="agent-grid">
+        <!-- Agent cards -->
+        <div class="agent-card" onclick="this.classList.toggle('selected')">
+          <div class="agent-header">
+            <div class="agent-icon" style="background:rgba(0,229,255,0.1);">🌐</div>
+            <div>
+              <div class="agent-name">a2a-translator</div>
+              <div class="agent-version">v1.2.0 · a2a-v1</div>
+            </div>
+            <span class="badge green" style="margin-left:auto">● Running</span>
+          </div>
+          <div class="agent-desc">Multi-language translation service. Supports 40+ languages with context-aware translations.</div>
+          <div class="agent-caps">
+            <span class="cap-tag">translation</span><span class="cap-tag">multilingual</span><span class="cap-tag">nlp</span>
+          </div>
+          <div class="agent-footer">
+            <span style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">1,204 req/hr</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Logs</button>
+              <button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Config</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="agent-card" onclick="this.classList.toggle('selected')">
+          <div class="agent-header">
+            <div class="agent-icon" style="background:rgba(16,185,129,0.1);">📋</div>
+            <div>
+              <div class="agent-name">compliance-checker</div>
+              <div class="agent-version">v2.0.1 · a2a-v1</div>
+            </div>
+            <span class="badge green" style="margin-left:auto">● Running</span>
+          </div>
+          <div class="agent-desc">Document policy and regulatory compliance analysis using AI-powered rule matching.</div>
+          <div class="agent-caps">
+            <span class="cap-tag">compliance</span><span class="cap-tag">policy</span><span class="cap-tag">analysis</span>
+          </div>
+          <div class="agent-footer">
+            <span style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">892 req/hr</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Logs</button>
+              <button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Config</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="agent-card" onclick="this.classList.toggle('selected')">
+          <div class="agent-header">
+            <div class="agent-icon" style="background:rgba(124,58,237,0.1);">🐙</div>
+            <div>
+              <div class="agent-name">github-agent</div>
+              <div class="agent-version">v1.0.4 · a2a-v1</div>
+            </div>
+            <span class="badge green" style="margin-left:auto">● Running</span>
+          </div>
+          <div class="agent-desc">GitHub repository operations — create issues, PRs, manage branches, and query code.</div>
+          <div class="agent-caps">
+            <span class="cap-tag">github</span><span class="cap-tag">git</span><span class="cap-tag">devops</span>
+          </div>
+          <div class="agent-footer">
+            <span style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">745 req/hr</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Logs</button>
+              <button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Config</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="agent-card" onclick="this.classList.toggle('selected')">
+          <div class="agent-header">
+            <div class="agent-icon" style="background:rgba(245,158,11,0.1);">📄</div>
+            <div>
+              <div class="agent-name">document-analyzer</div>
+              <div class="agent-version">v0.9.2 · a2a-v1</div>
+            </div>
+            <span class="badge amber" style="margin-left:auto">● Building</span>
+          </div>
+          <div class="agent-desc">AI agent for document analysis, extraction, and intelligent summarization.</div>
+          <div class="agent-caps">
+            <span class="cap-tag">document</span><span class="cap-tag">extraction</span><span class="cap-tag">summarize</span>
+          </div>
+          <div class="agent-footer">
+            <span style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">Building…</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Logs</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="agent-card" onclick="this.classList.toggle('selected')">
+          <div class="agent-header">
+            <div class="agent-icon" style="background:rgba(0,229,255,0.08);">🤖</div>
+            <div>
+              <div class="agent-name">crewai-research</div>
+              <div class="agent-version">v1.1.0 · a2a-v1</div>
+            </div>
+            <span class="badge green" style="margin-left:auto">● Running</span>
+          </div>
+          <div class="agent-desc">Multi-agent CrewAI workflow for deep research and report generation tasks.</div>
+          <div class="agent-caps">
+            <span class="cap-tag">research</span><span class="cap-tag">crewai</span><span class="cap-tag">multi-agent</span>
+          </div>
+          <div class="agent-footer">
+            <span style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">322 req/hr</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Logs</button>
+              <button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Config</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="agent-card" onclick="this.classList.toggle('selected')">
+          <div class="agent-header">
+            <div class="agent-icon" style="background:rgba(239,68,68,0.08);">⚡</div>
+            <div>
+              <div class="agent-name">langgraph-flow</div>
+              <div class="agent-version">v2.3.0 · a2a-v1</div>
+            </div>
+            <span class="badge red" style="margin-left:auto">● Stopped</span>
+          </div>
+          <div class="agent-desc">LangGraph stateful workflow agent for complex multi-step reasoning tasks.</div>
+          <div class="agent-caps">
+            <span class="cap-tag">langgraph</span><span class="cap-tag">workflow</span><span class="cap-tag">reasoning</span>
+          </div>
+          <div class="agent-footer">
+            <span style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">Offline</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost" style="padding:4px 8px;font-size:11px">Start</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ROUTING ═════════════════════════════════════════════════ -->
+    <div class="page" id="page-routing">
+      <div class="card">
+        <div class="card-header"><span>⇌</span><div class="card-title">Intelligent Routing Engine</div><div class="card-sub">LangChain-powered query analysis</div></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:16px">
+          <!-- Live query tester -->
+          <div style="display:flex;gap:10px">
+            <input class="form-input" id="route-query" placeholder="Type a query to test routing…" style="flex:1">
+            <button class="btn btn-primary" onclick="testRoute()">→ Route</button>
+          </div>
+          <div id="route-result" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:var(--font-mono);font-size:12px">
+            <div style="color:var(--text3);margin-bottom:6px">ROUTING RESULT</div>
+            <div id="route-result-content"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span>📊</span><div class="card-title">Recent Routing Decisions</div><div class="card-sub">Last 50 requests</div></div>
+        <div style="overflow-x:auto">
+          <table class="table">
+            <thead><tr><th>Query</th><th>Selected Agent</th><th>Confidence</th><th>Latency</th><th>Status</th><th>Time</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2)">translate this contract to French</td>
+                <td><span class="badge blue">translator</span></td>
+                <td><div style="font-family:var(--font-mono);font-size:11px;color:var(--accent)">0.97</div><div class="confidence-bar"><div class="confidence-fill" style="width:97%"></div></div></td>
+                <td style="font-family:var(--font-mono);font-size:12px;color:var(--text2)">142ms</td>
+                <td><span class="badge green">Routed</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">14:32:01</td>
+              </tr>
+              <tr>
+                <td style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2)">create a GitHub issue for bug report</td>
+                <td><span class="badge purple">github-agent</span></td>
+                <td><div style="font-family:var(--font-mono);font-size:11px;color:var(--accent)">0.89</div><div class="confidence-bar"><div class="confidence-fill" style="width:89%"></div></div></td>
+                <td style="font-family:var(--font-mono);font-size:12px;color:var(--text2)">198ms</td>
+                <td><span class="badge green">Routed</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">14:31:55</td>
+              </tr>
+              <tr>
+                <td style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2)">check if this policy document is compliant</td>
+                <td><span class="badge green">compliance-checker</span></td>
+                <td><div style="font-family:var(--font-mono);font-size:11px;color:var(--accent)">0.94</div><div class="confidence-bar"><div class="confidence-fill" style="width:94%"></div></div></td>
+                <td style="font-family:var(--font-mono);font-size:12px;color:var(--text2)">211ms</td>
+                <td><span class="badge green">Routed</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">14:31:48</td>
+              </tr>
+              <tr>
+                <td style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2)">research AI trends in 2026</td>
+                <td><span class="badge blue">crewai-research</span></td>
+                <td><div style="font-family:var(--font-mono);font-size:11px;color:var(--accent)">0.81</div><div class="confidence-bar"><div class="confidence-fill" style="width:81%"></div></div></td>
+                <td style="font-family:var(--font-mono);font-size:12px;color:var(--text2)">334ms</td>
+                <td><span class="badge green">Routed</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">14:31:40</td>
+              </tr>
+              <tr>
+                <td style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2)">do something with my files randomly</td>
+                <td><span class="badge gray">general-agent</span></td>
+                <td><div style="font-family:var(--font-mono);font-size:11px;color:var(--accent4)">0.42</div><div class="confidence-bar"><div class="confidence-fill" style="width:42%;background:var(--accent4)"></div></div></td>
+                <td style="font-family:var(--font-mono);font-size:12px;color:var(--text2)">88ms</td>
+                <td><span class="badge amber">Fallback</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">14:31:30</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ GATEWAY ═════════════════════════════════════════════════ -->
+    <div class="page" id="page-gateway">
+      <div class="stat-grid">
+        <div class="stat-card" style="--accent-c:var(--accent)">
+          <div class="stat-icon">⬡</div>
+          <div class="stat-label">Registered Routes</div>
+          <div class="stat-value">14</div>
+          <div class="stat-delta up">↑ 2 new</div>
+        </div>
+        <div class="stat-card" style="--accent-c:var(--accent3)">
+          <div class="stat-icon">↑</div>
+          <div class="stat-label">Upstream Services</div>
+          <div class="stat-value">11</div>
+          <div class="stat-delta up">All healthy</div>
+        </div>
+        <div class="stat-card" style="--accent-c:var(--accent2)">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-label">Rate Limit Active</div>
+          <div class="stat-value">3</div>
+          <div class="stat-delta">plugins</div>
+        </div>
+        <div class="stat-card" style="--accent-c:var(--accent4)">
+          <div class="stat-icon">🔐</div>
+          <div class="stat-label">Auth Plugins</div>
+          <div class="stat-value">2</div>
+          <div class="stat-delta">JWT + OAuth</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span>⬤</span><div class="card-title">Kong Routes</div><div class="card-sub">:9100</div></div>
+        <div style="overflow-x:auto">
+          <table class="table">
+            <thead><tr><th>Path</th><th>Upstream</th><th>Methods</th><th>Auth</th><th>Rate Limit</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="route-pill">/app/</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">web-interface:4000</td>
+                <td><span class="badge gray">GET</span></td>
+                <td><span class="badge gray">None</span></td>
+                <td style="color:var(--text3);font-size:12px">—</td>
+                <td><span class="badge green">Active</span></td>
+              </tr>
+              <tr>
+                <td><span class="route-pill">/api/</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">backend:8000</td>
+                <td><span class="badge gray">ALL</span></td>
+                <td><span class="badge blue">JWT</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">1000/hr</td>
+                <td><span class="badge green">Active</span></td>
+              </tr>
+              <tr>
+                <td><span class="route-pill">/router/</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">router:8081</td>
+                <td><span class="badge gray">GET POST</span></td>
+                <td><span class="badge blue">JWT</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">500/hr</td>
+                <td><span class="badge green">Active</span></td>
+              </tr>
+              <tr>
+                <td><span class="route-pill">/auth/</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">auth-service:8082</td>
+                <td><span class="badge gray">ALL</span></td>
+                <td><span class="badge gray">None</span></td>
+                <td style="color:var(--text3);font-size:12px">—</td>
+                <td><span class="badge green">Active</span></td>
+              </tr>
+              <tr>
+                <td><span class="route-pill">/agents/translator/</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">translator:8000</td>
+                <td><span class="badge gray">POST</span></td>
+                <td><span class="badge purple">OAuth</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">200/min</td>
+                <td><span class="badge green">Active</span></td>
+              </tr>
+              <tr>
+                <td><span class="route-pill">/agents/compliance/</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">compliance:8000</td>
+                <td><span class="badge gray">POST</span></td>
+                <td><span class="badge purple">OAuth</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">200/min</td>
+                <td><span class="badge green">Active</span></td>
+              </tr>
+              <tr>
+                <td><span class="route-pill">/n8n/</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">n8n-workflows:5678</td>
+                <td><span class="badge gray">ALL</span></td>
+                <td><span class="badge blue">JWT</span></td>
+                <td style="color:var(--text3);font-size:12px">—</td>
+                <td><span class="badge amber">Idle</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CHAT HISTORY ════════════════════════════════════════════ -->
+    <div class="page" id="page-chat">
+      <div style="display:flex;gap:10px;align-items:center">
+        <input class="search-input" placeholder="Search conversations…" style="width:260px">
+        <select class="select-input"><option>All Agents</option><option>translator</option><option>github-agent</option><option>compliance-checker</option></select>
+        <div style="margin-left:auto">
+          <button class="btn btn-ghost">↓ Export CSV</button>
+        </div>
+      </div>
+
+      <div class="two-col" style="align-items:start">
+        <div class="card">
+          <div class="card-header"><span>💬</span><div class="card-title">Sessions</div><div class="card-sub">124 total</div></div>
+          <div>
+            <div class="chat-item">
+              <div class="chat-avatar" style="background:rgba(0,229,255,0.12);color:var(--accent)">U</div>
+              <div class="chat-meta">
+                <div class="chat-query">translate this contract to French please</div>
+                <div class="chat-agent">→ translator · conf 0.97</div>
+              </div>
+              <div class="chat-time">14:32</div>
+            </div>
+            <div class="chat-item">
+              <div class="chat-avatar" style="background:rgba(124,58,237,0.12);color:#a78bfa">U</div>
+              <div class="chat-meta">
+                <div class="chat-query">create a GitHub issue for bug #482</div>
+                <div class="chat-agent">→ github-agent · conf 0.89</div>
+              </div>
+              <div class="chat-time">14:31</div>
+            </div>
+            <div class="chat-item">
+              <div class="chat-avatar" style="background:rgba(16,185,129,0.12);color:var(--accent3)">U</div>
+              <div class="chat-meta">
+                <div class="chat-query">check GDPR compliance for this document</div>
+                <div class="chat-agent">→ compliance-checker · conf 0.94</div>
+              </div>
+              <div class="chat-time">14:31</div>
+            </div>
+            <div class="chat-item">
+              <div class="chat-avatar" style="background:rgba(245,158,11,0.1);color:var(--accent4)">U</div>
+              <div class="chat-meta">
+                <div class="chat-query">research latest AI papers on reasoning</div>
+                <div class="chat-agent">→ crewai-research · conf 0.81</div>
+              </div>
+              <div class="chat-time">14:28</div>
+            </div>
+            <div class="chat-item">
+              <div class="chat-avatar" style="background:rgba(0,229,255,0.08);color:var(--accent)">U</div>
+              <div class="chat-meta">
+                <div class="chat-query">translate product descriptions to Japanese</div>
+                <div class="chat-agent">→ translator · conf 0.99</div>
+              </div>
+              <div class="chat-time">14:26</div>
+            </div>
+            <div class="chat-item">
+              <div class="chat-avatar" style="background:rgba(124,58,237,0.08);color:#a78bfa">U</div>
+              <div class="chat-meta">
+                <div class="chat-query">list all open pull requests in nasikoo repo</div>
+                <div class="chat-agent">→ github-agent · conf 0.92</div>
+              </div>
+              <div class="chat-time">14:24</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span>📊</span><div class="card-title">Session Analytics</div></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:16px">
+            <div>
+              <div style="font-size:11px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em">Agent Distribution</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div class="progress-wrap">
+                  <div class="progress-label"><span style="color:var(--text2);font-size:12px;">translator</span><span>42%</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:42%;background:var(--accent)"></div></div>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-label"><span style="color:var(--text2);font-size:12px;">compliance-checker</span><span>28%</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:28%;background:var(--accent2)"></div></div>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-label"><span style="color:var(--text2);font-size:12px;">github-agent</span><span>19%</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:19%;background:var(--accent3)"></div></div>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-label"><span style="color:var(--text2);font-size:12px;">crewai-research</span><span>11%</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:11%;background:var(--accent4)"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="detail-row"><span class="detail-key">Total sessions</span><span class="detail-val">124</span></div>
+            <div class="detail-row"><span class="detail-key">Avg confidence</span><span class="detail-val" style="color:var(--accent)">0.912</span></div>
+            <div class="detail-row"><span class="detail-key">Avg response time</span><span class="detail-val">184ms</span></div>
+            <div class="detail-row"><span class="detail-key">Fallback rate</span><span class="detail-val" style="color:var(--accent4)">3.2%</span></div>
+            <div class="detail-row"><span class="detail-key">Storage used</span><span class="detail-val">2.4 MB</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DEPLOY ══════════════════════════════════════════════════ -->
+    <div class="page" id="page-deploy">
+      <div class="two-col">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-header"><span>↑</span><div class="card-title">Upload Agent</div></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
+              <div class="upload-zone" onclick="notify('📁 File browser opened')">
+                <div class="upload-zone-icon">📦</div>
+                <div class="upload-zone-text">Drop agent ZIP or click to browse</div>
+                <div class="upload-zone-sub">Supports .zip archives with AgentCard.json</div>
+              </div>
+              <div class="form-group">
+                <div class="form-label">Agent Name</div>
+                <input class="form-input" placeholder="my-agent">
+              </div>
+              <div class="form-group">
+                <div class="form-label">Version</div>
+                <input class="form-input" placeholder="1.0.0">
+              </div>
+              <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="notify('🚀 Agent queued for deployment')">Deploy Agent</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>🐙</span><div class="card-title">Deploy from GitHub</div></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
+              <div class="form-group">
+                <div class="form-label">Repository (owner/repo)</div>
+                <input class="form-input" placeholder="your-org/your-agent">
+              </div>
+              <div class="form-group">
+                <div class="form-label">Branch</div>
+                <input class="form-input" placeholder="main">
+              </div>
+              <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="notify('⚙ Cloning repository…')">Clone & Deploy</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-header"><span>📋</span><div class="card-title">AgentCard.json Preview</div></div>
+            <div class="card-body" style="padding:0">
+              <div class="log-area" style="border:none;border-radius:0;height:200px">
+                <div style="color:var(--accent3)">{</div>
+                <div style="padding-left:16px;color:var(--text2)">"name": <span style="color:var(--accent4)">"my-agent"</span>,</div>
+                <div style="padding-left:16px;color:var(--text2)">"description": <span style="color:var(--accent4)">"Agent description"</span>,</div>
+                <div style="padding-left:16px;color:var(--text2)">"capabilities": [<span style="color:var(--accent4)">"cap1"</span>, <span style="color:var(--accent4)">"cap2"</span>],</div>
+                <div style="padding-left:16px;color:var(--text2)">"tags": [<span style="color:var(--accent4)">"nlp"</span>],</div>
+                <div style="padding-left:16px;color:var(--text2)">"agent_protocol_version": <span style="color:var(--accent4)">"a2a-v1"</span>,</div>
+                <div style="padding-left:16px;color:var(--text2)">"input_mode": <span style="color:var(--accent4)">"text"</span>,</div>
+                <div style="padding-left:16px;color:var(--text2)">"output_mode": <span style="color:var(--accent4)">"json"</span></div>
+                <div style="color:var(--accent3)">}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>⚙</span><div class="card-title">Build Pipeline</div></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:20px;height:20px;border-radius:50%;background:var(--accent3);display:grid;place-items:center;font-size:10px;flex-shrink:0">✓</div>
+                <div style="font-size:12.5px;color:var(--text2)">Upload to Redis Stream</div>
+                <span style="margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--text3)">0.1s</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:20px;height:20px;border-radius:50%;background:var(--accent3);display:grid;place-items:center;font-size:10px;flex-shrink:0">✓</div>
+                <div style="font-size:12.5px;color:var(--text2)">Docker Build (BuildKit)</div>
+                <span style="margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--text3)">42s</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:20px;height:20px;border-radius:50%;background:var(--accent3);display:grid;place-items:center;font-size:10px;flex-shrink:0">✓</div>
+                <div style="font-size:12.5px;color:var(--text2)">Push to Container Registry</div>
+                <span style="margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--text3)">12s</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:20px;height:20px;border-radius:50%;background:var(--accent3);display:grid;place-items:center;font-size:10px;flex-shrink:0">✓</div>
+                <div style="font-size:12.5px;color:var(--text2)">K8s Deployment</div>
+                <span style="margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--text3)">8s</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:20px;height:20px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:10px;flex-shrink:0;animation:pulse 2s infinite">⬡</div>
+                <div style="font-size:12.5px;color:var(--text)">Kong Route Registration</div>
+                <span style="margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--accent)">Running…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ REGISTRY ════════════════════════════════════════════════ -->
+    <div class="page" id="page-registry">
+      <div class="card">
+        <div class="card-header"><span>📦</span><div class="card-title">Agent Registry</div><div class="card-sub">MongoDB · Version-controlled</div></div>
+        <div style="overflow-x:auto">
+          <table class="table">
+            <thead><tr><th>Agent</th><th>Version</th><th>Protocol</th><th>Capabilities</th><th>Replicas</th><th>Uploaded</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:600;color:var(--text)">a2a-translator</td>
+                <td><span class="badge blue">v1.2.0</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">a2a-v1</td>
+                <td style="max-width:180px;font-size:11px;color:var(--text3)">translation, multilingual, nlp</td>
+                <td style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">3</td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">2025-05-28</td>
+                <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px" onclick="notify('↩ Rolling back…')">Rollback</button></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;color:var(--text)">compliance-checker</td>
+                <td><span class="badge blue">v2.0.1</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">a2a-v1</td>
+                <td style="max-width:180px;font-size:11px;color:var(--text3)">compliance, policy, analysis</td>
+                <td style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">2</td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">2025-05-27</td>
+                <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px" onclick="notify('↩ Rolling back…')">Rollback</button></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;color:var(--text)">github-agent</td>
+                <td><span class="badge blue">v1.0.4</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">a2a-v1</td>
+                <td style="max-width:180px;font-size:11px;color:var(--text3)">github, git, devops</td>
+                <td style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">2</td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">2025-05-25</td>
+                <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px" onclick="notify('↩ Rolling back…')">Rollback</button></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;color:var(--text)">crewai-research</td>
+                <td><span class="badge blue">v1.1.0</span></td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">a2a-v1</td>
+                <td style="max-width:180px;font-size:11px;color:var(--text3)">research, crewai, multi-agent</td>
+                <td style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">1</td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">2025-05-20</td>
+                <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px" onclick="notify('↩ Rolling back…')">Rollback</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ WORKFLOWS ═══════════════════════════════════════════════ -->
+    <div class="page" id="page-workflows">
+      <div class="card">
+        <div class="card-header"><span>⟳</span><div class="card-title">N8N Workflows</div><div class="card-sub">via Kong /n8n/</div></div>
+        <div class="card-body">
+          <table class="table">
+            <thead><tr><th>Workflow</th><th>Trigger</th><th>Last Run</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:600;color:var(--text)">Agent Health Monitor</td>
+                <td style="font-size:12px;color:var(--text3)">Schedule · every 5min</td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">14:30:00</td>
+                <td><span class="badge green">Active</span></td>
+                <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px" onclick="notify('▶ Triggering workflow…')">Run</button></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;color:var(--text)">Slack Alert on Failure</td>
+                <td style="font-size:12px;color:var(--text3)">Webhook · on error</td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">13:21:44</td>
+                <td><span class="badge green">Active</span></td>
+                <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px" onclick="notify('▶ Triggering workflow…')">Run</button></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;color:var(--text)">Weekly Usage Report</td>
+                <td style="font-size:12px;color:var(--text3)">Schedule · Sunday 00:00</td>
+                <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">2026-05-26</td>
+                <td><span class="badge gray">Idle</span></td>
+                <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px" onclick="notify('▶ Triggering workflow…')">Run</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ OBSERVABILITY ════════════════════════════════════════════ -->
+    <div class="page" id="page-observability">
+      <div class="stat-grid">
+        <div class="stat-card" style="--accent-c:var(--accent)">
+          <div class="stat-icon">🔍</div>
+          <div class="stat-label">Traces (1hr)</div>
+          <div class="stat-value">4,821</div>
+          <div class="stat-delta up">↑ 8.3%</div>
+        </div>
+        <div class="stat-card" style="--accent-c:var(--accent3)">
+          <div class="stat-icon">✓</div>
+          <div class="stat-label">Success Rate</div>
+          <div class="stat-value">98.4%</div>
+          <div class="stat-delta up">↑ 0.2%</div>
+        </div>
+        <div class="stat-card" style="--accent-c:var(--accent4)">
+          <div class="stat-icon">⚠</div>
+          <div class="stat-label">Anomalies</div>
+          <div class="stat-value">3</div>
+          <div class="stat-delta down">↑ 2 new</div>
+        </div>
+        <div class="stat-card" style="--accent-c:var(--accent2)">
+          <div class="stat-icon">🧠</div>
+          <div class="stat-label">LLM Calls</div>
+          <div class="stat-value">1,204</div>
+          <div class="stat-delta">routed queries</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><span>📋</span><div class="card-title">Arize Phoenix Traces</div><div class="card-sub">:6006</div></div>
+          <div style="overflow-x:auto">
+            <table class="table">
+              <thead><tr><th>Trace ID</th><th>Agent</th><th>Duration</th><th>Tokens</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td style="font-family:var(--font-mono);font-size:10px;color:var(--accent)">a1b2c3d4</td>
+                  <td><span class="badge blue">translator</span></td>
+                  <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">142ms</td>
+                  <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">892</td>
+                  <td><span class="badge green">OK</span></td>
+                </tr>
+                <tr>
+                  <td style="font-family:var(--font-mono);font-size:10px;color:var(--accent)">e5f6g7h8</td>
+                  <td><span class="badge green">compliance</span></td>
+                  <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">311ms</td>
+                  <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">2,341</td>
+                  <td><span class="badge green">OK</span></td>
+                </tr>
+                <tr>
+                  <td style="font-family:var(--font-mono);font-size:10px;color:var(--accent)">i9j0k1l2</td>
+                  <td><span class="badge purple">github-agent</span></td>
+                  <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">198ms</td>
+                  <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">1,104</td>
+                  <td><span class="badge green">OK</span></td>
+                </tr>
+                <tr>
+                  <td style="font-family:var(--font-mono);font-size:10px;color:var(--accent4)">m3n4o5p6</td>
+                  <td><span class="badge amber">router</span></td>
+                  <td style="font-family:var(--font-mono);font-size:11px;color:var(--accent4)">2,100ms</td>
+                  <td style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">340</td>
+                  <td><span class="badge amber">Slow</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span>📊</span><div class="card-title">Performance</div></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
+            <div>
+              <div style="font-size:11px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em">P95 Latency by Agent</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div class="progress-wrap">
+                  <div class="progress-label"><span style="color:var(--text2);font-size:12px;">translator</span><span>142ms</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:18%;background:var(--accent)"></div></div>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-label"><span style="color:var(--text2);font-size:12px;">compliance-checker</span><span>311ms</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:39%;background:var(--accent2)"></div></div>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-label"><span style="color:var(--text2);font-size:12px;">github-agent</span><span>198ms</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:25%;background:var(--accent3)"></div></div>
+                </div>
+                <div class="progress-wrap">
+                  <div class="progress-label"><span style="color:var(--text2);font-size:12px;">phoenix (anomaly!)</span><span>2100ms</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:100%;background:var(--accent4)"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="detail-row"><span class="detail-key">Total LLM tokens (1hr)</span><span class="detail-val">48,204</span></div>
+            <div class="detail-row"><span class="detail-key">Error rate</span><span class="detail-val" style="color:var(--accent5)">1.6%</span></div>
+            <div class="detail-row"><span class="detail-key">Phoenix direct</span><span class="detail-val"><a href="http://localhost:6006" style="color:var(--accent);text-decoration:none">localhost:6006 ↗</a></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ LOGS ════════════════════════════════════════════════════ -->
+    <div class="page" id="page-logs">
+      <div style="display:flex;gap:10px;align-items:center">
+        <select class="select-input"><option>All Services</option><option>backend</option><option>router</option><option>kong</option><option>redis-listener</option></select>
+        <select class="select-input"><option>All Levels</option><option>INFO</option><option>WARN</option><option>ERROR</option></select>
+        <input class="search-input" placeholder="Filter logs…">
+        <div style="margin-left:auto"><button class="btn btn-ghost" onclick="notify('📋 Logs copied to clipboard')">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span>≡</span><div class="card-title">Live Logs</div><div class="card-sub"><div class="dot" style="display:inline-block;margin-right:4px;color:var(--accent3)"></div>Streaming</div></div>
+        <div class="card-body" style="padding:0">
+          <div class="log-area" style="border:none;border-radius:0;max-height:500px">
+            <div class="log-line"><span class="log-ts">14:32:01</span><span class="log-level-ok">[OK]</span><span class="log-msg">router: query matched translator agent (conf=0.97)</span></div>
+            <div class="log-line"><span class="log-ts">14:32:02</span><span class="log-level-info">[INF]</span><span class="log-msg">backend: /api/v1/agents GET → 200 OK (18ms)</span></div>
+            <div class="log-line"><span class="log-ts">14:32:04</span><span class="log-level-info">[INF]</span><span class="log-msg">redis-listener: new agent upload event received: my-new-agent</span></div>
+            <div class="log-line"><span class="log-ts">14:32:04</span><span class="log-level-info">[INF]</span><span class="log-msg">backend: BuildKit job queued (job_id=bk-7f2a9c)</span></div>
+            <div class="log-line"><span class="log-ts">14:32:09</span><span class="log-level-ok">[OK]</span><span class="log-msg">kong: service registered — translator :8000</span></div>
+            <div class="log-line"><span class="log-ts">14:32:09</span><span class="log-level-ok">[OK]</span><span class="log-msg">kong: route /agents/translator/ active</span></div>
+            <div class="log-line"><span class="log-ts">14:32:11</span><span class="log-level-warn">[WRN]</span><span class="log-msg">phoenix: trace latency elevated (210ms > 150ms threshold)</span></div>
+            <div class="log-line"><span class="log-ts">14:32:13</span><span class="log-level-info">[INF]</span><span class="log-msg">auth: token validation passed — user admin (role: superuser)</span></div>
+            <div class="log-line"><span class="log-ts">14:32:14</span><span class="log-level-info">[INF]</span><span class="log-msg">auth: GitHub OAuth token refreshed successfully</span></div>
+            <div class="log-line"><span class="log-ts">14:32:15</span><span class="log-level-ok">[OK]</span><span class="log-msg">router: query matched compliance-checker (conf=0.94)</span></div>
+            <div class="log-line"><span class="log-ts">14:32:17</span><span class="log-level-info">[INF]</span><span class="log-msg">backend: healthcheck passed — 8/8 services online</span></div>
+            <div class="log-line"><span class="log-ts">14:32:18</span><span class="log-level-ok">[OK]</span><span class="log-msg">router: query matched github-agent (conf=0.89)</span></div>
+            <div class="log-line"><span class="log-ts">14:32:20</span><span class="log-level-info">[INF]</span><span class="log-msg">chat-history: session persisted (session_id=abc-123)</span></div>
+            <div class="log-line"><span class="log-ts">14:32:21</span><span class="log-level-info">[INF]</span><span class="log-msg">chat-history: 3 new sessions written to MongoDB</span></div>
+            <div class="log-line"><span class="log-ts">14:32:24</span><span class="log-level-info">[INF]</span><span class="log-msg">backend: DockerBuild complete — my-new-agent:1.0.0</span></div>
+            <div class="log-line"><span class="log-ts">14:32:25</span><span class="log-level-ok">[OK]</span><span class="log-msg">kong: route /agents/my-new-agent/ registered</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS ════════════════════════════════════════════════ -->
+    <div class="page" id="page-settings">
+      <div class="two-col">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-header"><span>🔑</span><div class="card-title">API Keys</div></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
+              <div class="form-group">
+                <div class="form-label">OpenAI API Key</div>
+                <input class="form-input" type="password" value="sk-proj-••••••••••••••••••••">
+              </div>
+              <div class="form-group">
+                <div class="form-label">Router LLM Provider</div>
+                <select class="form-input"><option>openai</option><option>minimax</option><option>openrouter</option></select>
+              </div>
+              <div class="form-group">
+                <div class="form-label">Router LLM Model</div>
+                <input class="form-input" value="gpt-4o-mini">
+              </div>
+              <div class="form-group">
+                <div class="form-label">GitHub OAuth Client ID</div>
+                <input class="form-input" placeholder="your-client-id">
+              </div>
+              <button class="btn btn-primary" onclick="notify('✅ Settings saved')">Save Changes</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>🔐</span><div class="card-title">Authentication</div></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
+              <div class="form-group">
+                <div class="form-label">JWT Secret</div>
+                <input class="form-input" type="password" value="••••••••••••••••••••">
+              </div>
+              <div class="form-group">
+                <div class="form-label">Encryption Key (Base64)</div>
+                <input class="form-input" type="password" value="••••••••••••••••••••••••••••">
+              </div>
+              <button class="btn btn-ghost" onclick="notify('🔄 Generating new key…')">Rotate Keys</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-header"><span>⚙</span><div class="card-title">Platform Config</div></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:0">
+              <div class="detail-row"><span class="detail-key">Kong Gateway</span><span class="detail-val">:9100</span></div>
+              <div class="detail-row"><span class="detail-key">Backend API</span><span class="detail-val">:8000</span></div>
+              <div class="detail-row"><span class="detail-key">Router Service</span><span class="detail-val">:8081</span></div>
+              <div class="detail-row"><span class="detail-key">Auth Service</span><span class="detail-val">:8082</span></div>
+              <div class="detail-row"><span class="detail-key">Chat History</span><span class="detail-val">:8083</span></div>
+              <div class="detail-row"><span class="detail-key">Arize Phoenix</span><span class="detail-val">:6006</span></div>
+              <div class="detail-row"><span class="detail-key">Kong Admin</span><span class="detail-val">:9101</span></div>
+              <div class="detail-row"><span class="detail-key">Kong Manager</span><span class="detail-val">:9102</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>☁</span><div class="card-title">Cloud / K8s</div></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
+              <div class="form-group">
+                <div class="form-label">Cloud Provider</div>
+                <select class="form-input"><option>Local Docker</option><option>DigitalOcean</option><option>AWS</option></select>
+              </div>
+              <div class="form-group">
+                <div class="form-label">Registry Name</div>
+                <input class="form-input" placeholder="nasiko-images">
+              </div>
+              <div class="form-group">
+                <div class="form-label">Region</div>
+                <input class="form-input" placeholder="nyc3">
+              </div>
+              <button class="btn btn-ghost" onclick="notify('☁ Bootstrap initiated…')">Bootstrap Cluster</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ── MODAL ────────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Deploy New Agent</div>
+      <div class="modal-close" onclick="closeModal()">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="tabs" style="margin-bottom:4px">
+        <button class="tab-btn active" onclick="switchTab(this,'modal-zip')">📦 ZIP Upload</button>
+        <button class="tab-btn" onclick="switchTab(this,'modal-github')">🐙 GitHub</button>
+        <button class="tab-btn" onclick="switchTab(this,'modal-dir')">📁 Directory</button>
+      </div>
+      <div id="modal-zip">
+        <div class="form-group"><div class="form-label">Agent ZIP File</div>
+          <div class="upload-zone" style="padding:20px" onclick="notify('📁 File picker opened')">
+            <div style="font-size:24px;margin-bottom:6px">📦</div>
+            <div style="font-size:12px;color:var(--text2)">Click to select ZIP</div>
+          </div>
+        </div>
+        <div class="form-group"><div class="form-label">Agent Name</div><input class="form-input" placeholder="my-agent"></div>
+      </div>
+      <div id="modal-github" style="display:none;display:flex;flex-direction:column;gap:12px">
+        <div class="form-group"><div class="form-label">Repository</div><input class="form-input" placeholder="owner/repo"></div>
+        <div class="form-group"><div class="form-label">Branch</div><input class="form-input" value="main"></div>
+      </div>
+      <div id="modal-dir" style="display:none;display:flex;flex-direction:column;gap:12px">
+        <div class="form-group"><div class="form-label">Local Directory Path</div><input class="form-input" placeholder="./my-agent"></div>
+        <div class="form-group"><div class="form-label">Agent Name</div><input class="form-input" placeholder="my-agent"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal();notify('🚀 Agent queued for deployment via Redis stream')">Deploy</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── NOTIFICATION ──────────────────────────────────────────────── -->
+<div class="notification" id="notification"></div>
+
+<script>
+const pages = {
+  overview: 'Overview',
+  agents: 'Agents',
+  routing: 'Routing',
+  gateway: 'Gateway',
+  chat: 'Chat History',
+  deploy: 'Upload Agent',
+  registry: 'Registry',
+  workflows: 'Workflows',
+  observability: 'Observability',
+  logs: 'Logs',
+  settings: 'Settings',
+};
+
+function nav(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') === `nav('${id}')`) n.classList.add('active');
+  });
+  document.getElementById('breadcrumb').innerHTML = `<span>${pages[id]}</span>`;
+}
+
+let notifTimer;
+function notify(msg) {
+  const el = document.getElementById('notification');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function switchTab(btn, showId) {
+  btn.closest('.tabs').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['modal-zip','modal-github','modal-dir'].forEach(id => {
+    document.getElementById(id).style.display = id === showId ? 'flex' : 'none';
+  });
+}
+
+// Route tester
+const routeAnswers = {
+  'translate': {agent: 'translator', conf: '0.97', url: '/agents/translator/'},
+  'french': {agent: 'translator', conf: '0.96', url: '/agents/translator/'},
+  'spanish': {agent: 'translator', conf: '0.95', url: '/agents/translator/'},
+  'github': {agent: 'github-agent', conf: '0.89', url: '/agents/github-agent/'},
+  'issue': {agent: 'github-agent', conf: '0.88', url: '/agents/github-agent/'},
+  'pr': {agent: 'github-agent', conf: '0.85', url: '/agents/github-agent/'},
+  'compliance': {agent: 'compliance-checker', conf: '0.94', url: '/agents/compliance-checker/'},
+  'policy': {agent: 'compliance-checker', conf: '0.91', url: '/agents/compliance-checker/'},
+  'document': {agent: 'compliance-checker', conf: '0.82', url: '/agents/compliance-checker/'},
+  'research': {agent: 'crewai-research', conf: '0.81', url: '/agents/crewai-research/'},
+  'analyze': {agent: 'document-analyzer', conf: '0.78', url: '/agents/document-analyzer/'},
+};
+
+function testRoute() {
+  const q = document.getElementById('route-query').value.toLowerCase();
+  let match = {agent: 'general-agent', conf: '0.42', url: '/agents/general-agent/'};
+  for (const [k, v] of Object.entries(routeAnswers)) {
+    if (q.includes(k)) { match = v; break; }
+  }
+  const r = document.getElementById('route-result');
+  const c = document.getElementById('route-result-content');
+  r.style.display = 'block';
+  c.innerHTML = `
+    <div><span style="color:var(--text3)">agent_url:</span> <span style="color:var(--accent)">http://localhost:9100${match.url}</span></div>
+    <div><span style="color:var(--text3)">confidence:</span> <span style="color:var(--accent3)">${match.conf}</span></div>
+    <div><span style="color:var(--text3)">selected_agent:</span> <span style="color:var(--accent4)">"${match.agent}"</span></div>
+    <div><span style="color:var(--text3)">latency:</span> <span style="color:var(--text2)">${Math.floor(Math.random()*150+80)}ms</span></div>
+  `;
+}
+
+// Enter key for route query
+document.getElementById('route-query')?.addEventListener('keydown', e => { if (e.key==='Enter') testRoute(); });
+
+// Init modal tabs
+document.getElementById('modal-github').style.display = 'none';
+document.getElementById('modal-dir').style.display = 'none';
+</script>
+</body>
+</html>
